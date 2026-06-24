@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+/* Attribute-based dark variant so `dark:` targets our [data-theme] */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ============================================================
+   Aurora · Glass UI — Design Tokens
+   Accent ramps are static. Semantic colors (content/surface/edge)
+   resolve through runtime CSS vars that flip per [data-theme],
+   so every utility (text-content/55, bg-surface/[0.04], …) is
+   theme-aware automatically.
+   ============================================================ */
+@theme {
+  /* Brand / accent ramps */
+  --color-aurora-50: #eef2ff;
+  --color-aurora-100: #e0e7ff;
+  --color-aurora-200: #c7d2fe;
+  --color-aurora-300: #a5b4fc;
+  --color-aurora-400: #818cf8;
+  --color-aurora-500: #6366f1;
+  --color-aurora-600: #4f46e5;
+  --color-aurora-700: #4338ca;
+
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-sky-400: #38bdf8;
+  --color-fuchsia-400: #e879f9;
+
+  /* Ink (surface) ramp — cool near-blacks */
+  --color-ink-950: #070710;
+  --color-ink-900: #0b0b16;
+  --color-ink-800: #12121f;
+  --color-ink-700: #1b1b2c;
+
+  /* Semantic colors — flip via --c-* runtime vars (see below) */
+  --color-content: rgb(var(--c-content));
+  --color-surface: rgb(var(--c-surface));
+  --color-edge: rgb(var(--c-edge));
+
+  /* Radii */
+  --radius-glass: 1.25rem;
+
+  /* Fonts */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Easing + motion */
+  --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------
+   Theme channels (space-separated RGB so opacity modifiers work)
+   ------------------------------------------------------------ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-content: 241 243 255;
+  --c-surface: 255 255 255;
+  --c-edge: 255 255 255;
+  --c-bg: 7 7 16;
+
+  --glass-from: 255 255 255 / 0.08;
+  --glass-to: 255 255 255 / 0.03;
+  --glass-border: 255 255 255 / 0.1;
+  --glass-highlight: 255 255 255 / 0.06;
+
+  --aurora-1: 99 102 241 / 0.28;
+  --aurora-2: 45 212 191 / 0.2;
+  --aurora-3: 232 121 249 / 0.16;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-content: 23 26 45;
+  --c-surface: 18 20 38;
+  --c-edge: 18 20 38;
+  --c-bg: 232 235 247;
+
+  --glass-from: 255 255 255 / 0.7;
+  --glass-to: 255 255 255 / 0.45;
+  --glass-border: 18 20 38 / 0.08;
+  --glass-highlight: 255 255 255 / 0.6;
+
+  --aurora-1: 99 102 241 / 0.18;
+  --aurora-2: 20 184 166 / 0.14;
+  --aurora-3: 217 70 239 / 0.12;
+}
+
+/* ------------------------------------------------------------
+   Base
+   ------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: rgb(var(--c-content) / 0.92);
+    background-color: rgb(var(--c-bg));
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.5s var(--ease-glass), color 0.5s var(--ease-glass);
+  }
+
+  /* Ambient aurora background blobs */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(40rem 40rem at 12% -8%, rgb(var(--aurora-1)), transparent 60%),
+      radial-gradient(34rem 34rem at 92% 8%, rgb(var(--aurora-2)), transparent 60%),
+      radial-gradient(38rem 38rem at 70% 100%, rgb(var(--aurora-3)), transparent 60%);
+    filter: saturate(1.1);
+    pointer-events: none;
+    transition: opacity 0.5s var(--ease-glass);
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 0.35);
+  }
+
+  /* Slim, glassy scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--c-edge) / 0.18);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--c-edge) / 0.3);
+    background-clip: padding-box;
+  }
+}
+
+/* ------------------------------------------------------------
+   Glass utilities & helpers
+   ------------------------------------------------------------ */
+@layer components {
+  .glass {
+    background: linear-gradient(
+      180deg,
+      rgb(var(--glass-from)),
+      rgb(var(--glass-to))
+    );
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid rgb(var(--glass-border));
+    box-shadow:
+      0 1px 0 0 rgb(var(--glass-highlight)) inset,
+      0 8px 40px -12px rgb(0 0 0 / 0.45);
+  }
+
+  .glass-edge {
+    position: relative;
+  }
+  .glass-edge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      130deg,
+      rgb(255 255 255 / 0.35),
+      rgb(255 255 255 / 0) 35%,
+      rgb(255 255 255 / 0) 65%,
+      rgb(255 255 255 / 0.12)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .text-aurora {
+    background: linear-gradient(110deg, #a5b4fc, #2dd4bf 45%, #e879f9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glow {
+    box-shadow:
+      0 0 0 1px rgb(99 102 241 / 0.5),
+      0 0 30px -4px rgb(99 102 241 / 0.55);
+  }
+
+  /* Range slider */
+  .aurora-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    outline: none;
+    cursor: pointer;
+  }
+  .aurora-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #fff;
+    border: 2px solid var(--color-aurora-500);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.35), 0 0 0 4px rgb(99 102 241 / 0.18);
+    transition: transform 0.15s var(--ease-glass), box-shadow 0.2s var(--ease-glass);
+  }
+  .aurora-range::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.4), 0 0 0 6px rgb(99 102 241 / 0.25);
+  }
+  .aurora-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #fff;
+    border: 2px solid var(--color-aurora-500);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.35), 0 0 0 4px rgb(99 102 241 / 0.18);
+  }
+}
+
+/* ------------------------------------------------------------
+   Animations
+   ------------------------------------------------------------ */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-10px) }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px) }
+  to { opacity: 1; transform: translateY(0) }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96) translateY(8px) }
+  to { opacity: 1; transform: scale(1) translateY(0) }
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%) }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(24px) }
+  to { opacity: 1; transform: translateX(0) }
+}
+
+.animate-float-slow { animation: float-slow 6s var(--ease-glass) infinite; }
+.animate-fade-up { animation: fade-up 0.6s var(--ease-glass) both; }
+.animate-pop-in { animation: pop-in 0.28s var(--ease-glass) both; }
+.animate-slide-in { animation: slide-in 0.35s var(--ease-glass) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
